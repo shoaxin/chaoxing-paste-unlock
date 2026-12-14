@@ -39,7 +39,7 @@
 | --- | --- |
 | ![已激活](docs/screenshots/badge-activated.png) | ![工具栏](docs/screenshots/page-toolbar.png) |
 
-> 全部是真实页面截图，只对个人信息与作业内容做了马赛克。徽标早期版本放右上角，会压住「暂时保存 / 提交」按钮，v1.4.2 起已移到左下角。
+> 页面是真实截图，个人信息与作业内容做了马赛克。整窗图里左下角的徽标是按扩展实际样式（`content.js` 的 `badge()`）单独渲染后叠加的——截图时它已经过了 10 秒自动隐藏，叠加位置与真实渲染位置一致（`bottom:10px; left:10px`），素材见 `assets/badge-v1.4.2.png`。
 
 ## 排查
 
