@@ -5,7 +5,7 @@
 
 (function () {
   'use strict';
-  const VERSION = '1.4.0';
+  const VERSION = '1.4.1';
   const BLOCK_ATTRS = ['onpaste', 'oncopy', 'oncut', 'ondragstart', 'ondrop', 'oncontextmenu'];
   const EDITABLE_SEL =
     'textarea,input[type="text"],input:not([type]),[contenteditable="true"],[contenteditable=""]';
@@ -46,8 +46,11 @@
         el.style.cssText =
           'position:fixed;top:8px;right:8px;z-index:2147483647;font:12px/1.6 ' +
           '"Microsoft YaHei",-apple-system,"Segoe UI",sans-serif;padding:4px 9px;border-radius:5px;' +
-          'color:#fff;opacity:.93;pointer-events:none;box-shadow:0 2px 10px rgba(0,0,0,.35);' +
+          'color:#fff;opacity:.93;pointer-events:auto;cursor:pointer;user-select:none;' +
+          'box-shadow:0 2px 10px rgba(0,0,0,.35);' +
           'white-space:nowrap;max-width:70vw;overflow:hidden;text-overflow:ellipsis';
+        el.title = '点击可导出诊断文件（仅在排查问题时需要）';
+        el.addEventListener('click', function () { exportDiag(doc); });
         root.appendChild(el);
       }
       el.textContent = text;
@@ -193,10 +196,25 @@
     }
   }
 
-  function report(doc, kind, result) {
+  const lastDiag = new WeakMap();
+
+  // saveFile 为 true 时才落盘成文件；平时只在本机扩展 storage 里留最近一份，避免下载目录被刷屏。
+  function report(doc, kind, result, saveFile) {
+    const data = collect(doc, kind, result);
+    lastDiag.set(doc, data);
     try {
       if (!(window.chrome && chrome.runtime && chrome.runtime.sendMessage)) return;
-      chrome.runtime.sendMessage({ type: 'cx-report', data: collect(doc, kind, result) });
+      chrome.runtime.sendMessage({ type: 'cx-report', data: data, saveFile: !!saveFile });
+    } catch (e) { /* ignore */ }
+  }
+
+  // 点击徽标：把刚才那次粘贴的诊断导出成文件（排查用）
+  function exportDiag(doc) {
+    const data = lastDiag.get(doc) || collect(doc, 'manual', null);
+    try {
+      if (!(window.chrome && chrome.runtime && chrome.runtime.sendMessage)) return;
+      chrome.runtime.sendMessage({ type: 'cx-report', data: data, saveFile: true });
+      badge(doc, '已导出 cx-paste-report.json', '#1a5a9a');
     } catch (e) { /* ignore */ }
   }
 
@@ -205,17 +223,17 @@
     try { e.stopImmediatePropagation(); } catch (err) { /* ignore */ }
     let text = '';
     try { text = e.clipboardData ? e.clipboardData.getData('text/plain') : ''; } catch (err) { /* ignore */ }
-    if (!text) { badge(doc, '剪贴板为空', '#8a5a00'); report(doc, 'paste-empty', null); return; }
+    if (!text) { badge(doc, '剪贴板为空', '#8a5a00'); report(doc, 'paste-empty', null, false); return; }
     try { e.preventDefault(); } catch (err) { /* ignore */ }
     badge(doc, '捕获粘贴 ' + text.length + ' 字…', '#1a5a9a');
     setTimeout(function () {
       const r = insertText(doc, text);
       badge(doc, (r.ok ? '✓ ' : '✗ ') + r.why + ' v' + VERSION, r.ok ? '#1f6f3f' : '#a01b1b');
-      report(doc, 'paste', r);
+      report(doc, 'paste', r, !r.ok);
       setTimeout(function () {
         if (!stillPresent(doc, text)) {
           badge(doc, '✗ 写入后被页面清空 v' + VERSION, '#a01b1b');
-          report(doc, 'cleared', { ok: false, why: '内容被页面异步清空' });
+          report(doc, 'cleared', { ok: false, why: '内容被页面异步清空' }, true);
         }
       }, 400);
     }, 0);
@@ -276,7 +294,7 @@
   function boot() {
     attach(document);
     badge(document, '粘贴解锁 v' + VERSION + ' 已激活', '#1f6f3f');
-    if (window.top === window) report(document, 'boot', null);
+    if (window.top === window) report(document, 'boot', null, false);
     scanFrames(document);
   }
   if (document.readyState === 'loading') {
