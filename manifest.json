@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "学习通粘贴解锁",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "description": "解除学习通（超星）作业/考试页的粘贴限制：捕获 Ctrl+V 后由扩展接管写入，让文字正常出现在编辑器里。",
   "icons": {
     "16": "icons/icon16.png",

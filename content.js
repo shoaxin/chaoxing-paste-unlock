@@ -5,7 +5,7 @@
 
 (function () {
   'use strict';
-  const VERSION = '1.4.1';
+  const VERSION = '1.4.2';
   const BLOCK_ATTRS = ['onpaste', 'oncopy', 'oncut', 'ondragstart', 'ondrop', 'oncontextmenu'];
   const EDITABLE_SEL =
     'textarea,input[type="text"],input:not([type]),[contenteditable="true"],[contenteditable=""]';
@@ -43,12 +43,13 @@
       if (!el) {
         el = doc.createElement('div');
         el.id = BADGE_ID;
+        // 放左下角：学习通的「暂时保存 / 提交」固定在右上角，徽标压上去会挡按钮
         el.style.cssText =
-          'position:fixed;top:8px;right:8px;z-index:2147483647;font:12px/1.6 ' +
+          'position:fixed;bottom:10px;left:10px;z-index:2147483647;font:12px/1.6 ' +
           '"Microsoft YaHei",-apple-system,"Segoe UI",sans-serif;padding:4px 9px;border-radius:5px;' +
-          'color:#fff;opacity:.93;pointer-events:auto;cursor:pointer;user-select:none;' +
+          'color:#fff;opacity:.92;pointer-events:auto;cursor:pointer;user-select:none;' +
           'box-shadow:0 2px 10px rgba(0,0,0,.35);' +
-          'white-space:nowrap;max-width:70vw;overflow:hidden;text-overflow:ellipsis';
+          'white-space:nowrap;max-width:45vw;overflow:hidden;text-overflow:ellipsis';
         el.title = '点击可导出诊断文件（仅在排查问题时需要）';
         el.addEventListener('click', function () { exportDiag(doc); });
         root.appendChild(el);
@@ -57,7 +58,7 @@
       el.style.background = bg || '#1f6f3f';
       el.style.display = 'block';
       clearTimeout(badgeTimers.get(doc));
-      badgeTimers.set(doc, setTimeout(function () { el.style.display = 'none'; }, 20000));
+      badgeTimers.set(doc, setTimeout(function () { el.style.display = 'none'; }, 10000));
     } catch (e) { /* ignore */ }
   }
 
