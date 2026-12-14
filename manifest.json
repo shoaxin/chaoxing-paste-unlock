@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "学习通粘贴解锁",
+  "version": "1.4.0",
+  "description": "解除学习通（超星）作业/考试页的粘贴限制：捕获 Ctrl+V 后由扩展接管写入，让文字正常出现在编辑器里。",
+  "permissions": ["downloads", "storage"],
+  "background": { "service_worker": "sw.js" },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.chaoxing.com/*",
+        "*://*.edu.cn/*",
+        "*://*.chaoxing.cn/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_about_blank": true,
+      "match_origin_as_fallback": true
+    }
+  ]
+}
